@@ -19,6 +19,10 @@ export const GESTURE_CONFIG = {
   pinchDwell: 120,
   // 最佳手指必须明显比第二近的手指更近，避免两指糊在一起时认错
   pinchMargin: 0.05,
+  // 两指尖几乎贴上（<0.28）属于刻意捏紧，即使姿势像指向也优先认定为捏合
+  pinchStrong: 0.28,
+  // 已激活捏合后，另一根手指比当前手指近这么多就允许切换（如 happy -> birthday）
+  pinchSwitchMargin: 0.08,
 
   pointDwell: 220,
   pointCooldown: 1000,
@@ -143,20 +147,47 @@ export class GestureEngine {
       extRatio(lm, 0, 16, 14) < 1.1 &&
       extRatio(lm, 0, 20, 18) < 1.1;
 
+    // 指向姿势只抑制"贴得松"的收拢手指（拇指自然搭在上面）；
+    // 刻意捏紧时不抑制，否则食指伸直的捏中指（birthday）会被误屏蔽。
+    const blockedByPointing = (finger, ratio) =>
+      pointingPosture && finger !== 'index' && ratio >= GESTURE_CONFIG.pinchStrong;
+
     if (state.pinch) {
-      // 已激活：只有超过退出阈值（或姿势变成指向）才取消（迟滞）
+      const activeRatio = ratios[state.pinch];
+      // 松开（超过退出阈值）或变成松搭着的指向姿势时取消（迟滞）
       if (
-        ratios[state.pinch] > GESTURE_CONFIG.pinchExit ||
-        (pointingPosture && state.pinch !== 'index')
+        activeRatio > GESTURE_CONFIG.pinchExit ||
+        blockedByPointing(state.pinch, activeRatio)
       ) {
         state.pinch = null;
+        state.pinchCandidate = null;
+        state.pinchSince = 0;
+      } else if (
+        bestFinger !== state.pinch &&
+        bestRatio < GESTURE_CONFIG.pinchEnter &&
+        activeRatio - bestRatio > GESTURE_CONFIG.pinchSwitchMargin &&
+        unambiguous &&
+        !blockedByPointing(bestFinger, bestRatio)
+      ) {
+        // 当前手指没完全松开，但另一根手指明显捏得更紧：保持一段时间后直接切换
+        if (state.pinchCandidate === bestFinger) {
+          if (now - state.pinchSince >= GESTURE_CONFIG.pinchDwell) {
+            state.pinch = bestFinger;
+            state.pinchCandidate = null;
+            state.pinchSince = 0;
+          }
+        } else {
+          state.pinchCandidate = bestFinger;
+          state.pinchSince = now;
+        }
+      } else {
         state.pinchCandidate = null;
         state.pinchSince = 0;
       }
     } else if (
       bestRatio < GESTURE_CONFIG.pinchEnter &&
       unambiguous &&
-      (!pointingPosture || bestFinger === 'index')
+      !blockedByPointing(bestFinger, bestRatio)
     ) {
       if (state.pinchCandidate === bestFinger) {
         if (now - state.pinchSince >= GESTURE_CONFIG.pinchDwell) {
