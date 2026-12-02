@@ -98,7 +98,7 @@ export class HandTracker {
     if (!vw || !vh) return [];
 
     const fw = DETECT_WIDTHS[this._widthIndex];
-    const fh = Math.round((DETECT_WIDTH * vh) / vw);
+    const fh = Math.round((fw * vh) / vw);
     if (this._frame.width !== fw || this._frame.height !== fh) {
       this._frame.width = fw;
       this._frame.height = fh;
