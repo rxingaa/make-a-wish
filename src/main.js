@@ -184,7 +184,9 @@ function updateDebug(events) {
       ).toFixed(2)}`
   );
   if (!lines.length) lines.push('no hand');
-  lines.push(`fps=${tracker.fps}  lit=${scene.litCount}/${scene.candles.length}`);
+  lines.push(
+    `fps=${tracker.fps}  w=${tracker.detectWidth}  lit=${scene.litCount}/${scene.candles.length}`
+  );
   debugEl.textContent = lines.join('\n');
 }
 

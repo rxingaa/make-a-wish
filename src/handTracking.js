@@ -9,8 +9,10 @@ const MODEL_PATH = new URL('../models/hand_landmarker.task', import.meta.url).hr
 const EMA_ALPHA = 0.5;
 /** 某只手消失超过这个时间后清空平滑缓存，避免再次出现时"拖影" */
 const STATE_RESET_MS = 320;
-/** 送进模型的画面宽度，640 足够识别且更省性能 */
-const DETECT_WIDTH = 640;
+/** 送检画面宽度档位：检测耗时偏高时自动降档，保证手机上的识别帧率 */
+const DETECT_WIDTHS = [640, 480, 384];
+const IS_MOBILE =
+  /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
 
 export class HandTracker {
   constructor(video) {
@@ -22,6 +24,8 @@ export class HandTracker {
     this.fps = 0;
 
     this._smooth = { Left: null, Right: null };
+    this._widthIndex = IS_MOBILE ? 1 : 0;
+    this._detectCost = 0;
     this._frame = document.createElement('canvas');
     this._frameCtx = this._frame.getContext('2d', { willReadFrequently: false });
     this._frames = 0;
@@ -63,8 +67,8 @@ export class HandTracker {
       audio: false,
       video: {
         facingMode: 'user',
-        width: { ideal: 1280 },
-        height: { ideal: 720 },
+        width: { ideal: IS_MOBILE ? 960 : 1280 },
+        height: { ideal: IS_MOBILE ? 540 : 720 },
       },
     });
     this.video.srcObject = this.stream;
@@ -93,7 +97,7 @@ export class HandTracker {
     const vh = this.video.videoHeight;
     if (!vw || !vh) return [];
 
-    const fw = DETECT_WIDTH;
+    const fw = DETECT_WIDTHS[this._widthIndex];
     const fh = Math.round((DETECT_WIDTH * vh) / vw);
     if (this._frame.width !== fw || this._frame.height !== fh) {
       this._frame.width = fw;
@@ -108,14 +112,27 @@ export class HandTracker {
     ctx.restore();
 
     let result;
+    const t0 = performance.now();
     try {
       result = this.landmarker.detectForVideo(this._frame, now);
     } catch (err) {
       return [];
     }
 
+    // 自适应降档：检测耗时持续偏高说明设备算力不足，降低送检分辨率换帧率
+    const cost = performance.now() - t0;
+    this._detectCost = this._detectCost ? this._detectCost * 0.8 + cost * 0.2 : cost;
+    if (this._detectCost > 45 && this._widthIndex < DETECT_WIDTHS.length - 1) {
+      this._widthIndex += 1;
+      this._detectCost = 0;
+    }
+
     this._countFps(now);
     return this._smoothResult(result, now);
+  }
+
+  get detectWidth() {
+    return DETECT_WIDTHS[this._widthIndex];
   }
 
   _countFps(now) {
