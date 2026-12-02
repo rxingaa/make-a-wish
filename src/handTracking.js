@@ -1,19 +1,9 @@
 import { FilesetResolver, HandLandmarker } from '../vendor/tasks-vision/vision_bundle.js';
 
-const LOCAL_WASM_PATH = new URL('../vendor/tasks-vision/wasm', import.meta.url).href;
-const LOCAL_MODEL_PATH = new URL('../models/hand_landmarker.task', import.meta.url).href;
-
-// 本机打开时用仓库里的离线资源；分享给外部设备时改走 CDN，
-// 避免 17MB 的 wasm + 模型都从本机上行，首次加载会非常慢。
-const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '0.0.0.0', '']);
-const USE_LOCAL_ASSETS = LOCAL_HOSTS.has(location.hostname) || location.protocol === 'file:';
-
-const WASM_PATH = USE_LOCAL_ASSETS
-  ? LOCAL_WASM_PATH
-  : 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm';
-const MODEL_PATH = USE_LOCAL_ASSETS
-  ? LOCAL_MODEL_PATH
-  : 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+// wasm 与模型始终用站点自身的静态文件（本地/GitHub Pages 都已部署），
+// 不走 jsDelivr / Google CDN，避免微信等环境拦截 CDN 导致模型加载失败。
+const WASM_PATH = new URL('../vendor/tasks-vision/wasm', import.meta.url).href;
+const MODEL_PATH = new URL('../models/hand_landmarker.task', import.meta.url).href;
 
 /** 关键点 EMA 平滑系数（越大越跟手，越小越稳） */
 const EMA_ALPHA = 0.5;
