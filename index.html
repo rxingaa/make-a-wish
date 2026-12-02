@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Make a Wish · 手势生日体验</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <video id="camera" playsinline autoplay muted></video>
+    <div class="vignette"></div>
+    <canvas id="three-canvas"></canvas>
+    <canvas id="hand-canvas"></canvas>
+
+    <header class="hero">
+      <h1>Make a Wish</h1>
+      <p>A GESTURE BIRTHDAY EXPERIENCE</p>
+    </header>
+
+    <aside class="panel panel-left">
+      <div class="panel-head">
+        <span class="panel-icon">♡</span>
+        <div>
+          <h2>Love Message</h2>
+          <span class="panel-sub">LEFT HAND</span>
+        </div>
+      </div>
+      <ul class="word-list" id="list-left"></ul>
+    </aside>
+
+    <aside class="panel panel-right">
+      <div class="panel-head">
+        <span class="panel-icon">✦</span>
+        <div>
+          <h2>Birthday Wish</h2>
+          <span class="panel-sub">RIGHT HAND</span>
+        </div>
+      </div>
+      <ul class="word-list" id="list-right"></ul>
+    </aside>
+
+    <div class="status-pill" id="status">
+      <span class="dot" id="status-dot"></span>
+      <span id="status-text">正在初始化…</span>
+    </div>
+
+    <div class="now-word" id="now-word">
+      <span class="word-hand" id="word-hand"></span>
+      <span class="word-text" id="word-text"></span>
+    </div>
+
+    <div class="stage-bottom">
+      <div class="action-hint" id="action-hint">
+        食指指向蜡烛点亮 · 五指张开前推吹灭 · 逆时针画圈许愿
+      </div>
+      <div class="controls">
+        <button class="btn" id="toggle-camera" disabled>关闭 Camera</button>
+        <button class="btn" id="reset-cake">重置蛋糕</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <pre class="debug" id="debug" hidden></pre>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
