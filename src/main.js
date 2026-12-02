@@ -1,7 +1,7 @@
-import { HandTracker } from './handTracking.js?v=3';
-import { GestureEngine, WORD_MAP } from './gestures.js?v=3';
-import { WishScene } from './scene.js?v=3';
-import { drawHands, createProjector } from './overlay.js?v=3';
+import { HandTracker } from './handTracking.js?v=4';
+import { GestureEngine, WORD_MAP } from './gestures.js?v=4';
+import { WishScene } from './scene.js?v=4';
+import { drawHands, createProjector } from './overlay.js?v=4';
 
 const FINGER_LABEL = {
   index: '拇指 + 食指',
