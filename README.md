@@ -2,7 +2,7 @@
 
 用电脑/手机摄像头识别手势的生日互动网页：捏合手指拼出告白与生日祝福，食指点亮蜡烛，五指前推吹灭蜡烛，逆时针画圈触发许愿烟花。漫画风 Three.js 蛋糕 + MediaPipe 手势识别，**纯前端、零构建、可离线部署**。
 
-**在线体验**：https://rxingaa.github.io/make-a-wish/
+**在线体验**： https://rxingaa.github.io/make-a-wish/
 
 ## 功能
 
